@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#100e0e">
+<title>F&L — Armamentos e Proteções</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=IM+Fell+English:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap');
+:root{--bg:#100e0e;--panel:#191515;--panel2:#211b19;--ink:#e6dccb;--muted:#a99a86;--gold:#b69a68;--line:#493a30;--red:#a65b50}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#33251f 0%,var(--bg) 55%);color:var(--ink);font:16px/1.7 Manrope,sans-serif}a{color:var(--gold)}
+header{text-align:center;padding:58px 20px 42px;border-bottom:1px solid var(--line)}.eyebrow,.kicker{color:var(--gold);letter-spacing:.22em;text-transform:uppercase;font-size:.72rem}.orn{color:var(--gold);letter-spacing:.7em}
+h1,h2,h3{font-family:'Cormorant Garamond',serif}h1{font-size:clamp(3rem,9vw,5.7rem);line-height:.94;font-weight:500;letter-spacing:.06em;margin:20px 0}h2{font-size:clamp(2rem,5vw,3rem);font-weight:500;margin:4px 0 14px}h3{font-size:1.55rem;color:#d7c5a7;margin:0 0 7px}
+.subtitle{font:italic 1.2rem 'IM Fell English',serif;color:var(--muted);max-width:760px;margin:auto}
+nav{position:sticky;top:0;z-index:9;background:#100e0ef2;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:10px}nav a{font-size:.74rem;text-decoration:none;color:var(--muted);padding:8px 10px;border:1px solid transparent}nav a:hover{border-color:var(--line);color:var(--ink)}
+main{max-width:1120px;margin:auto;padding:30px 22px 80px}.section{padding:30px 0;border-bottom:1px solid var(--line);scroll-margin-top:85px}.lead{font:1.22rem 'IM Fell English',serif;color:#d8c9b3}.muted{color:var(--muted)}
+.note,.warning{padding:14px 18px;margin:18px 0;background:#b69a680d;border-left:2px solid var(--gold);color:var(--muted)}.warning{border-color:var(--red);background:#773d3d18}
+.toplink{display:inline-block;margin-top:15px;text-decoration:none;border:1px solid var(--gold);padding:9px 15px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:20px 0}.tools input{flex:1;min-width:220px;background:#191515;border:1px solid var(--line);color:var(--ink);padding:12px 14px;font:inherit}.filter{background:#191515;border:1px solid var(--line);color:var(--muted);padding:9px 12px;font:inherit;font-size:.78rem;cursor:pointer}.filter.active,.filter:hover{border-color:var(--gold);color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:13px}.card{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);padding:17px}.card p{color:var(--muted);font-size:.86rem;margin:0 0 13px}.cardtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px}.code{font-size:.68rem;letter-spacing:.08em;color:var(--muted)}.rarity{font-size:.66rem;text-transform:uppercase;letter-spacing:.08em;color:var(--gold);border:1px solid #b69a6855;padding:3px 7px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0 0}.stats div{border-top:1px solid var(--line);padding-top:6px}.stats dt{font-size:.64rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.stats dd{margin:2px 0 0;font-size:.86rem;color:var(--ink);font-weight:700}.catlabel{font-size:.68rem;text-transform:uppercase;letter-spacing:.12em;color:var(--gold);margin:12px 0 4px}
+.tablewrap{overflow-x:auto}.table{width:100%;border-collapse:collapse;margin:15px 0;font-size:.88rem}.table th,.table td{text-align:left;padding:11px;border-bottom:1px solid var(--line);vertical-align:top}.table th{color:var(--gold);white-space:nowrap}.table td{color:var(--muted)}.table strong{color:var(--ink)}
+.formline{height:36px;border-bottom:1px solid var(--line);margin:5px 0 13px}.formbox{background:var(--panel);border:1px solid var(--line);padding:18px}.footer{text-align:center;padding:35px;color:var(--muted);border-top:1px solid var(--line);font-family:'IM Fell English',serif}
+.hidden{display:none!important}
+@media(max-width:650px){nav{justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap}nav a{white-space:nowrap}.table{font-size:.8rem}.table th,.table td{padding:8px}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<div class="eyebrow">Fanáticos e Loucos · Material de consulta</div><div class="orn">✦ ───── ✦</div>
+<h1>ARMAMENTOS &<br>PROTEÇÕES</h1>
+<p class="subtitle">“Nem todo recurso garante segurança. Às vezes, apenas oferece mais uma chance de continuar.”</p>
+<div class="orn">✦ ───── ✦</div>
+<p class="muted">Catálogo público dos investigadores · Equipamentos convencionais</p>
+<a class="toplink" href="index.html">VOLTAR AO MANUAL ↗</a>
+</header>
+<nav>
+<a href="index.html">MANUAL</a><a href="#regras">REGRAS</a><a href="#armas">ARMAS</a><a href="#armaduras">ARMADURAS</a><a href="#contencao">CONTENÇÃO</a><a href="#fichas">FICHAS</a>
+</nav>
+<main>
+<section class="section" id="regras">
+<div class="kicker">I · Consulta rápida</div><h2>Como ler as fichas</h2>
+<p class="lead">Este catálogo reúne armas comuns, improvisadas, equipamentos de contenção e proteções que podem aparecer durante a campanha.</p>
+<p>Ter um item listado não significa que ele esteja automaticamente disponível. O mestre decide quando um equipamento pode ser encontrado, obtido ou carregado. As armas de fogo são categorias abstratas de jogo: suas fichas não apresentam especificações técnicas nem instruções de uso.</p>
+<div class="warning"><strong>Material público:</strong> este catálogo não contém armas paranormais, artefatos elementais, Arcas, rituais ou informações reservadas ao mestre.</div>
+<h3>Rolagem de dano</h3>
+<p>Role todos os dados indicados e some os resultados. Em um acerto crítico, cada dado de dano assume seu resultado máximo; não se aplica outro multiplicador. Exemplo: 2d6 causa 12 em um crítico (6 + 6).</p>
+<p><strong>Limite absoluto:</strong> nenhuma arma ultrapassa 5d10 de dano (máximo teórico de 50 pontos). As fichas públicas abaixo permanecem dentro desse limite.</p>
+<h3>Zonas de alcance</h3>
+<div class="grid">
+<article class="card"><h3>Contato</h3><p>O alvo está imediatamente junto do personagem.</p></article>
+<article class="card"><h3>Próximo</h3><p>O alvo está na mesma área imediata do confronto.</p></article>
+<article class="card"><h3>Médio</h3><p>O alvo está em outra parte do ambiente, ainda dentro da cena.</p></article>
+<article class="card"><h3>Longo</h3><p>O alvo está distante, mas ainda dentro do cenário e das condições da cena.</p></article>
+</div>
+<p class="muted">Peso no inventário: Leve = 1 espaço; Médio = 2; Pesado = 3; Muito pesado = 4. Raridade: Comum, Incomum, Rara e Muito rara indicam dificuldade narrativa para encontrar o item.</p>
+</section>
+<section class="section" id="armas">
+<div class="kicker">II · Armamento disponível</div><h2>Fichas de armas</h2>
+<p>Use a busca para localizar uma categoria pelo nome ou código. Cada ficha apresenta dano, crítico, alcance, peso e raridade.</p>
+<div class="tools"><input id="search" type="search" placeholder="Buscar arma por nome ou código..." aria-label="Buscar arma"><button class="filter active" data-filter="todas">Todas</button><button class="filter" data-filter="corpo">Corpo a corpo</button><button class="filter" data-filter="improvisada">Improvisadas</button><button class="filter" data-filter="fogo">Armas de fogo</button><button class="filter" data-filter="arremesso">Arremesso</button></div>
+<p id="count" class="muted" aria-live="polite"></p>
+<div id="weapon-grid" class="grid"></div>
+</section>
+<section class="section" id="armaduras">
+<div class="kicker">III · Proteção</div><h2>Armaduras e benefícios</h2>
+<p>As armaduras reduzem parte do dano recebido. Para manter a regra simples, utilize apenas o maior valor de Proteção corporal aplicável; os valores de armaduras diferentes não se somam.</p>
+<div class="note"><strong>Regra-base sugerida para teste:</strong> depois de somar o dano de um ataque, subtraia a Proteção (PROT) da armadura. O dano recebido nunca fica abaixo de 0. Exemplo: um ataque causa 8 pontos e a proteção é 2; o personagem recebe 6.</div>
+<div class="tablewrap"><table class="table"><thead><tr><th>Código</th><th>Armadura</th><th>PROT</th><th>Peso</th><th>Raridade</th><th>Benefício / observação</th></tr></thead><tbody>
+<tr><td>ARM-001</td><td><strong>Roupa reforçada</strong></td><td>1</td><td>Leve</td><td>Comum</td><td>Vestuário resistente que oferece proteção discreta.</td></tr>
+<tr><td>ARM-002</td><td><strong>Jaqueta grossa</strong></td><td>1</td><td>Médio</td><td>Comum</td><td>Camada externa robusta; pode ajudar contra frio e arranhões superficiais, conforme a cena.</td></tr>
+<tr><td>ARM-003</td><td><strong>Proteção acolchoada</strong></td><td>2</td><td>Médio</td><td>Incomum</td><td>Equipamento acolchoado que reduz parte do impacto recebido.</td></tr>
+<tr><td>ARM-004</td><td><strong>Colete de proteção</strong></td><td>2</td><td>Pesado</td><td>Rara</td><td>Proteção corporal visível; pode chamar atenção em ambientes cotidianos.</td></tr>
+<tr><td>ARM-005</td><td><strong>Armadura improvisada</strong></td><td>1</td><td>Pesado</td><td>Comum</td><td>Proteção montada com materiais encontrados no cenário; pode ser barulhenta ou desconfortável.</td></tr>
+<tr><td>ARM-006</td><td><strong>Equipamento de proteção pesado</strong></td><td>3</td><td>Muito pesado</td><td>Muito rara</td><td>Proteção volumosa e pouco discreta, difícil de transportar sem ocupar espaço.</td></tr>
+<tr><td>ARM-007</td><td><strong>Capacete de proteção</strong></td><td>1*</td><td>Médio</td><td>Incomum</td><td>Reduz dano somente quando o mestre considerar que o impacto atingiu a cabeça.</td></tr>
+</tbody></table></div>
+<p class="muted">*O capacete não aumenta a Proteção corporal: seu valor só se aplica a um impacto na cabeça, quando essa localização fizer parte da resolução da cena.</p>
+<div class="warning">Os valores PROT são uma proposta inicial de balanceamento criada para esta edição pública. Podem ser ajustados pelo mestre após testes de jogo. A proteção não aumenta o dano causado nem se acumula com outra armadura corporal.</div>
+</section>
+<section class="section" id="contencao">
+<div class="kicker">IV · Equipamento utilitário</div><h2>Contenção e apoio</h2>
+<p>Estes itens não causam dano por si só. Sua utilidade depende da situação, dos testes e da decisão do mestre.</p>
+<div class="grid" id="containment-grid"></div>
+</section>
+<section class="section" id="fichas">
+<div class="kicker">V · Registro</div><h2>Ficha de novo equipamento</h2>
+<div class="formbox">
+<h3>Ficha de arma</h3><p class="muted">Código · Nome · Categoria · Raridade · Dano · Crítico · Alcance · Peso · Efeito / descrição</p>
+<div class="formline"></div><div class="formline"></div><div class="formline"></div>
+<h3>Ficha de armadura</h3><p class="muted">Código · Nome · Categoria · Raridade · PROT · Peso · Área protegida · Benefício / limitações</p>
+<div class="formline"></div><div class="formline"></div><div class="formline"></div>
+</div>
+</section>
+</main>
+<footer class="footer"><div class="orn">✦</div>F&L — FANÁTICOS E LOUCOS<br>Catálogo público de armamentos e proteções · Material de apoio à campanha</footer>
+<script>
+const groups = [
+{key:'corpo',title:'Corpo a corpo',items:[
+['CC-001','Canivete','1d6','Contato','Leve','Comum','Pequeno e discreto; representa uma lâmina curta de uso cotidiano.'],
+['CC-002','Faca','2d6','Contato','Leve','Comum','Lâmina comum de porte pessoal, sem propriedade especial.'],
+['CC-003','Cutelo','2d6','Contato','Médio','Comum','Lâmina larga e pesada, de aparência utilitária.'],
+['CC-004','Facão','2d8','Contato','Médio','Incomum','Lâmina longa, associada a trabalho e exploração.'],
+['CC-005','Bastão','2d6','Contato','Médio','Comum','Objeto rígido de impacto, sem fio.'],
+['CC-006','Martelo','2d6','Contato','Médio','Comum','Ferramenta pesada que também pode constar como equipamento.'],
+['CC-007','Pé de cabra','2d6','Contato','Pesado','Comum','Ferramenta robusta; pode ter utilidade em testes de exploração.'],
+['CC-008','Machadinha','2d8','Contato','Médio','Incomum','Ferramenta de corte compacta.'],
+['CC-009','Lança','2d8','Próximo','Pesado','Rara','Arma de haste, com alcance narrativo superior ao de uma lâmina curta.'],
+['CC-010','Espada curta','2d8','Contato','Médio','Rara','Lâmina de uma mão, de perfil compacto.'],
+['CC-011','Espada longa','2d10','Contato','Pesado','Rara','Lâmina longa; item incomum no cotidiano da campanha.'],
+['CC-012','Corrente','1d8','Próximo','Médio','Incomum','Objeto flexível de impacto, difícil de transportar sem chamar atenção.']
+]},
+{key:'improvisada',title:'Improvisadas',items:[
+['IMP-001','Garrafa quebrada','1d6','Contato','Leve','Comum','Objeto improvisado, disponível apenas quando a cena oferece esse recurso.'],
+['IMP-002','Tijolo','1d6','Próximo','Médio','Comum','Objeto contundente comum.'],
+['IMP-003','Cano metálico','2d6','Contato','Médio','Comum','Objeto rígido e pesado.'],
+['IMP-004','Ferramenta pesada','2d6','Contato','Pesado','Comum','Ferramenta genérica cuja ficha depende do objeto presente.'],
+['IMP-005','Cadeira','1d8','Contato','Pesado','Comum','Mobiliário utilizado como recurso improvisado.'],
+['IMP-006','Objeto decorativo pesado','1d8','Contato','Médio','Comum','Peça de cenário que pode ser usada de forma improvisada.'],
+['IMP-007','Pedra grande','1d8','Próximo','Médio','Comum','Objeto de arremesso encontrado conforme o ambiente.'],
+['IMP-008','Objeto metálico pesado','2d6','Contato','Pesado','Comum','Categoria genérica para objetos robustos presentes na cena.']
+]},
+{key:'fogo',title:'Armas de fogo',items:[
+['FO-001','Pistola compacta','2d6','Médio','Leve','Comum','Categoria abstrata de arma de fogo de porte compacto.'],
+['FO-002','Pistola de serviço','2d6','Médio','Médio','Incomum','Categoria de porte convencional.'],
+['FO-003','Pistola pesada','2d8','Médio','Pesado','Rara','Categoria de maior impacto no sistema.'],
+['FO-004','Pistola de precisão','2d6','Médio','Médio','Rara','Categoria narrativa associada a disparos de maior precisão.'],
+['FO-005','Revólver compacto','2d6','Médio','Médio','Incomum','Categoria compacta de revólver.'],
+['FO-006','Revólver clássico','2d6','Médio','Médio','Incomum','Categoria tradicional de revólver.'],
+['FO-007','Revólver pesado','2d8','Médio','Pesado','Rara','Categoria de maior impacto.'],
+['FO-008','Carabina','2d8','Longo','Pesado','Rara','Arma longa representada por uma ficha abstrata.'],
+['FO-009','Rifle','2d8','Longo','Pesado','Rara','Categoria genérica de rifle.'],
+['FO-010','Rifle de precisão','2d10','Longo','Pesado','Muito rara','Categoria de precisão; a ficha não descreve funcionamento ou técnica.'],
+['FO-011','Rifle de caça','2d8','Longo','Pesado','Rara','Categoria associada à caça na ficção.'],
+['FO-012','Fuzil','2d8','Longo','Pesado','Muito rara','Categoria genérica de arma longa.'],
+['FO-013','Fuzil militar fictício','2d8','Longo','Pesado','Muito rara','Categoria ficcional para itens raros da campanha.'],
+['FO-014','Espingarda comum','2d8','Próximo','Pesado','Rara','Categoria de arma de fogo com alcance abstrato Próximo.'],
+['FO-015','Espingarda pesada','2d10','Próximo','Pesado','Muito rara','Categoria de maior impacto dentro deste grupo.'],
+['FO-016','Espingarda de caça','2d8','Próximo','Pesado','Rara','Categoria associada à caça na ficção.'],
+['FO-017','Espingarda curta fictícia','2d8','Próximo','Pesado','Muito rara','Categoria ficcional; sem especificações reais.'],
+['FO-018','Submetralhadora compacta','2d6','Médio','Pesado','Muito rara','Categoria abstrata de arma automática compacta.'],
+['FO-019','Submetralhadora padrão','2d6','Médio','Pesado','Muito rara','Categoria abstrata de arma automática.'],
+['FO-020','Submetralhadora pesada','2d8','Médio','Muito pesado','Muito rara','Categoria de alto porte no sistema.'],
+['FO-021','Metralhadora leve','2d8','Longo','Muito pesado','Muito rara','Categoria abstrata de suporte.'],
+['FO-022','Metralhadora pesada','2d10','Longo','Muito pesado','Muito rara','Categoria de alto porte; dano por ação, sem multiplicação por cadência.'],
+['FO-023','Metralhadora de suporte fictícia','2d8','Longo','Muito pesado','Muito rara','Categoria ficcional de suporte.']
+]},
+{key:'arremesso',title:'Arremesso e distância',items:[
+['ARR-001','Pedra','1d6','Próximo','Leve','Comum','Objeto simples de arremesso.'],
+['ARR-002','Objeto contundente','1d8','Próximo','Médio','Comum','Categoria genérica definida pelo objeto encontrado.'],
+['ARR-003','Faca de arremesso fictícia','1d6','Próximo','Leve','Rara','Item ficcional; ficha limitada aos valores de jogo.'],
+['ARR-004','Arco','2d6','Longo','Médio','Incomum','Arma de projétil representada de modo abstrato.'],
+['ARR-005','Besta','2d8','Longo','Pesado','Rara','Arma de projétil representada de modo abstrato.'],
+['ARR-006','Funda','1d6','Médio','Leve','Comum','Equipamento simples de arremesso.']
+]}
+];
+const containment = [
+['CON-001','Algemas','Leve','Incomum','Equipamento de contenção; não causa dano por si só.'],
+['CON-002','Corda','Médio','Comum','Equipamento utilitário; o resultado depende da cena e dos testes.'],
+['CON-003','Equipamento de contenção hospitalar','Médio','Incomum','Equipamento de cenário para situações de contenção.']
+];
+function critValue(d){if(d==='0')return '—';const m=d.match(/^(\d+)d(\d+)$/);return String(Number(m[1])*Number(m[2]));}
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+const grid=document.getElementById('weapon-grid');
+const search=document.getElementById('search');
+const buttons=[...document.querySelectorAll('[data-filter]')];
+let active='todas';
+function render(){
+const q=search.value.trim().toLocaleLowerCase('pt-BR');let total=0;
+grid.innerHTML='';
+groups.forEach(group=>{
+if(active!=='todas'&&active!==group.key)return;
+const cards=group.items.filter(item=>item.join(' ').toLocaleLowerCase('pt-BR').includes(q));
+cards.forEach(item=>{
+total++;const [code,name,damage,range,weight,rarity,desc]=item;
+const el=document.createElement('article');el.className='card';
+el.innerHTML='<div class="cardtop"><span class="code">'+safe(code)+'</span><span class="rarity">'+safe(rarity)+'</span></div><h3>'+safe(name)+'</h3><p>'+safe(desc)+'</p><dl class="stats"><div><dt>Dano</dt><dd>'+safe(damage)+'</dd></div><div><dt>Crítico</dt><dd>'+critValue(damage)+'</dd></div><div><dt>Alcance</dt><dd>'+safe(range)+'</dd></div><div><dt>Peso</dt><dd>'+safe(weight)+'</dd></div><div><dt>Categoria</dt><dd>'+safe(group.title)+'</dd></div></dl>';
+grid.appendChild(el);
+});
+});
+document.getElementById('count').textContent=total+' ficha(s) de arma exibida(s).';
+}
+buttons.forEach(button=>button.addEventListener('click',()=>{active=button.dataset.filter;buttons.forEach(b=>b.classList.toggle('active',b===button));render();}));
+search.addEventListener('input',render);
+const cg=document.getElementById('containment-grid');
+cg.innerHTML=containment.map(item=>'<article class="card"><div class="cardtop"><span class="code">'+safe(item[0])+'</span><span class="rarity">'+safe(item[3])+'</span></div><h3>'+safe(item[1])+'</h3><p>'+safe(item[4])+'</p><dl class="stats"><div><dt>Dano</dt><dd>0</dd></div><div><dt>Alcance</dt><dd>Contato</dd></div><div><dt>Peso</dt><dd>'+safe(item[2])+'</dd></div></dl></article>').join('');
+render();
+</script>
+</body>
+</html>
