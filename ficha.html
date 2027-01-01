@@ -97,5 +97,5 @@ async function loadRemoteAllocation(force=false){
  finally{if(button)button.disabled=false;}
 }
 document.getElementById('remoteSyncButton').addEventListener('click',()=>loadRemoteAllocation(true));
-loadRemoteAllocation();
+// A sincronização só acontece quando o usuário solicita, evitando carregar o personagem da sessão anterior.
 </script></body></html>
