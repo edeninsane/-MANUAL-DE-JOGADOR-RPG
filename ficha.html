@@ -69,7 +69,7 @@ async function loadRemoteAllocation(force=false){
   const {data:{session},error:sessionError}=await remoteClient.auth.getSession();
   if(sessionError)throw sessionError;
   if(!session){if(status)status.textContent='Nenhuma sessão de distribuição encontrada neste navegador. Entre primeiro no site de distribuição.';return;}
-  const {data:members,error:memberError}=await remoteClient.from('character_members').select('character_id').limit(1);
+  const {data:members,error:memberError}=await remoteClient.from('character_members').select('character_id').eq('user_id',session.user.id).limit(1);
   if(memberError)throw memberError;
   if(!members||!members.length){if(status)status.textContent='Esta sessão ainda não possui um personagem vinculado.';return;}
   const characterId=members[0].character_id;
@@ -100,6 +100,29 @@ async function loadRemoteAllocation(force=false){
  }catch(err){if(status)status.textContent='Não foi possível sincronizar: '+(err.message||'erro desconhecido');}
  finally{if(button)button.disabled=false;}
 }
+async function refreshRemoteGrant(){
+ if(!remoteCharacterId||manualBackupLoaded)return;
+ try{
+  const {data:grant,error}=await remoteClient.from('point_grants').select('attribute_points,skill_points').eq('character_id',remoteCharacterId).maybeSingle();
+  if(error)throw error;
+  if(!grant)return;
+  const nextA=Math.max(0,Number(grant.attribute_points??5)-5);
+  const nextS=Math.max(0,Number(grant.skill_points??15)-15);
+  const changed=Number(document.getElementById('extraA').value)!==nextA||Number(document.getElementById('extraS').value)!==nextS;
+  if(!changed)return;
+  document.getElementById('extraA').value=nextA;
+  document.getElementById('extraS').value=nextS;
+  render();
+  const overA=sum(av)>budgetA(),overS=sum(sv)>budgetS();
+  const status=document.getElementById('remoteSyncStatus');
+  status.textContent=(overA||overS)
+   ?'A Mestre alterou o limite de pontos. Sua distribuição atual ultrapassa o novo orçamento; reduza os pontos antes de salvar.'
+   :'Concessões atualizadas automaticamente conforme a última alteração da Mestre.';
+ }catch(err){
+  const status=document.getElementById('remoteSyncStatus');
+  if(status)status.textContent='Não foi possível verificar as concessões agora. A ficha mantém os últimos valores carregados.';
+ }
+}
 document.getElementById('remoteSyncButton').addEventListener('click',()=>loadRemoteAllocation(true));
 document.getElementById('saveRemoteAllocation').addEventListener('click',async()=>{
  const button=document.getElementById('saveRemoteAllocation');
@@ -116,4 +139,6 @@ document.getElementById('saveRemoteAllocation').addEventListener('click',async()
 });
 // Cada jogador usa seu próprio dispositivo: carregar a sessão persistente automaticamente ao abrir a ficha.
 loadRemoteAllocation(false);
+setInterval(()=>{if(!document.hidden)refreshRemoteGrant()},10000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshRemoteGrant()});
 </script></body></html>
