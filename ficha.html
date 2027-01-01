@@ -27,7 +27,7 @@
 <section class="panel" id="historia"><div class="kicker">V · Trajetória</div><h2>História e relações</h2><div class="grid">
 <div class="field wide"><label>História / trajetória pessoal</label><textarea name="História / trajetória pessoal"></textarea></div><div class="field"><label>Família e pessoas importantes</label><textarea name="Família e pessoas importantes"></textarea></div><div class="field"><label>Objetivos</label><textarea name="Objetivos"></textarea></div><div class="field"><label>Medos e limites pessoais</label><textarea name="Medos e limites pessoais"></textarea></div><div class="field"><label>Como chegou à F&L?</label><textarea name="Como chegou à F&L"></textarea></div><div class="field"><label>Contato anterior com o desconhecido</label><textarea name="Contato anterior com o desconhecido"></textarea></div><div class="field wide"><label>Relações com outros personagens / NPCs</label><textarea name="Relações com outros personagens / NPCs"></textarea></div></div></section>
 <section class="panel"><div class="kicker">VI · Equipamento</div><h2>Inventário e capacidades</h2><div class="grid"><div class="field"><label>Armas</label><textarea name="Armas"></textarea></div><div class="field"><label>Proteções e vestimentas</label><textarea name="Proteções e vestimentas"></textarea></div><div class="field"><label>Itens e equipamentos</label><textarea name="Itens e equipamentos"></textarea></div><div class="field"><label>Rituais / habilidades</label><textarea name="Rituais / habilidades"></textarea></div><div class="field wide"><label>Anotações, condições e efeitos</label><textarea name="Anotações, condições e efeitos"></textarea></div></div></section>
-<div class="panel no-print"><h3>Sincronização com a distribuição</h3><p>Se você já entrou na área de distribuição neste navegador, a ficha pode carregar automaticamente os atributos e as perícias salvos no arquivo central.</p><p class="status" id="remoteSyncStatus" aria-live="polite">Verificando vínculo…</p><div class="actions"><button type="button" class="btn alt" id="remoteSyncButton">Atualizar dados da distribuição</button></div></div><div class="panel no-print"><h3>Salvar e recuperar</h3><p>O PDF serve para guardar uma cópia legível. O código de backup guarda os campos, atributos e perícias para importar depois, inclusive em outro dispositivo.</p><div class="actions"><button type="button" class="btn" id="pdf">Imprimir / salvar em PDF</button><button type="button" class="btn alt" id="backup">Gerar código de backup</button><button type="button" class="btn alt" id="copy">Copiar código</button></div><div class="field"><label for="backupcode">Código de backup</label><textarea id="backupcode" placeholder="O código aparecerá aqui. Para recuperar, cole um código neste campo."></textarea></div><div class="field"><label for="pdfUpload">Carregar PDF de uma ficha exportada</label><input id="pdfUpload" type="file" accept="application/pdf,.pdf"><small class="sub">Selecione um PDF gerado por esta ficha. O arquivo contém um código de recuperação que permite restaurar os campos, atributos, perícias e treinamentos.</small></div><p class="status" id="pdfStatus" aria-live="polite"></p><div class="actions"><button type="button" class="btn" id="restore">Carregar ficha pelo código</button></div><p class="status" id="status" aria-live="polite"></p></div><div class="print-only"><b>F&L · CÓDIGO DE RECUPERAÇÃO DO PDF</b><p>Este bloco permite reabrir os dados desta ficha ao carregar o PDF nesta página. Não recorte nem edite este código.</p><code id="printBackup"></code></div>
+<div class="panel no-print"><h3>Sincronização com a distribuição</h3><p>Carregue o personagem vinculado para consultar o orçamento autorizado pela Mestre e distribuir os pontos diretamente nesta ficha. Para evitar abrir o personagem errado, a ficha só carrega o vínculo quando você solicitar.</p><p class="status" id="remoteSyncStatus" aria-live="polite">Nenhum personagem vinculado foi carregado nesta ficha.</p><div class="actions"><button type="button" class="btn alt" id="remoteSyncButton">Carregar personagem vinculado</button><button type="button" class="btn" id="saveRemoteAllocation" disabled>Salvar distribuição no arquivo central</button></div></div><div class="panel no-print"><h3>Salvar e recuperar</h3><p>O PDF serve para guardar uma cópia legível. O código de backup guarda os campos, atributos e perícias para importar depois, inclusive em outro dispositivo.</p><div class="actions"><button type="button" class="btn" id="pdf">Imprimir / salvar em PDF</button><button type="button" class="btn alt" id="backup">Gerar código de backup</button><button type="button" class="btn alt" id="copy">Copiar código</button></div><div class="field"><label for="backupcode">Código de backup</label><textarea id="backupcode" placeholder="O código aparecerá aqui. Para recuperar, cole um código neste campo."></textarea></div><div class="field"><label for="pdfUpload">Carregar PDF de uma ficha exportada</label><input id="pdfUpload" type="file" accept="application/pdf,.pdf"><small class="sub">Selecione um PDF gerado por esta ficha. O arquivo contém um código de recuperação que permite restaurar os campos, atributos, perícias e treinamentos.</small></div><p class="status" id="pdfStatus" aria-live="polite"></p><div class="actions"><button type="button" class="btn" id="restore">Carregar ficha pelo código</button></div><p class="status" id="status" aria-live="polite"></p></div><div class="print-only"><b>F&L · CÓDIGO DE RECUPERAÇÃO DO PDF</b><p>Este bloco permite reabrir os dados desta ficha ao carregar o PDF nesta página. Não recorte nem edite este código.</p><code id="printBackup"></code></div>
 </form></main><footer><div class="orn">✦</div>F&L — FANÁTICOS E LOUCOS<br>Ficha individual do personagem</footer>
 <script>
 const attributes=['Corpo','Agilidade','Intelecto','Presença','Vontade'];
@@ -37,6 +37,7 @@ const at=Object.fromEntries(attributes.map(x=>[x,false])),st=Object.fromEntries(
 const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
 let remoteLocked=false;
 let manualBackupLoaded=false;
+let remoteCharacterId=null;
 document.getElementById('extraA').disabled=true;
 document.getElementById('extraS').disabled=true;
 document.getElementById('reset').disabled=true;
@@ -80,7 +81,8 @@ async function loadRemoteAllocation(force=false){
   if(characterError||grantError||allocationError)throw (characterError||grantError||allocationError);
   if(!character||!character.sheet_data)throw Error('Registro do personagem não encontrado.');
   if(manualBackupLoaded&&!force){if(status)status.textContent='Backup manual carregado. A sincronização automática foi pausada para preservar este personagem.';return;}
-  remoteLocked=true;
+  remoteLocked=false;
+  remoteCharacterId=characterId;
   const remoteBackup={...character.sheet_data,
    attributes:allocation?.attributes||character.sheet_data.attributes||{},
    skills:allocation?.skills||character.sheet_data.skills||{},
@@ -92,12 +94,25 @@ async function loadRemoteAllocation(force=false){
   restore(remoteBackup,true);
   document.getElementById('extraA').disabled=true;
   document.getElementById('extraS').disabled=true;
-  document.querySelectorAll('#attrs button,#skills button,#attrs input[type="checkbox"],#skills input[type="checkbox"]').forEach(el=>el.disabled=true);
-  if(status)status.textContent='Ficha sincronizada com o arquivo central: '+(character.character_name||'personagem')+'. Atributos e perícias estão em modo de consulta; alterações de pontos são feitas no site de distribuição.';
+  render();
+  document.getElementById('saveRemoteAllocation').disabled=false;
+  if(status)status.textContent='Personagem vinculado carregado: '+(character.character_name||'personagem')+'. Você pode distribuir os pontos nesta ficha e salvar no arquivo central.';
  }catch(err){if(status)status.textContent='Não foi possível sincronizar: '+(err.message||'erro desconhecido');}
  finally{if(button)button.disabled=false;}
 }
 document.getElementById('remoteSyncButton').addEventListener('click',()=>loadRemoteAllocation(true));
-// Se já houver vínculo autenticado, carrega o orçamento e a distribuição ao abrir. Um backup importado manualmente tem prioridade e não é substituído.
-loadRemoteAllocation(false);
+document.getElementById('saveRemoteAllocation').addEventListener('click',async()=>{
+ const button=document.getElementById('saveRemoteAllocation');
+ const status=document.getElementById('remoteSyncStatus');
+ if(!remoteCharacterId){status.textContent='Carregue primeiro o personagem vinculado.';return;}
+ if(sum(av)>budgetA()||sum(sv)>budgetS()){status.textContent='A distribuição ultrapassa o orçamento autorizado pela Mestre.';return;}
+ button.disabled=true;button.textContent='Salvando…';
+ try{
+  const {error}=await remoteClient.from('allocations').update({attributes:av,skills:sv,attribute_trained:at,skill_trained:st,updated_at:new Date().toISOString()}).eq('character_id',remoteCharacterId);
+  if(error)throw error;
+  status.textContent='Distribuição salva no arquivo central. O site de distribuição receberá estes mesmos valores.';
+ }catch(err){status.textContent='Não foi possível salvar a distribuição: '+(err.message||'erro desconhecido');}
+ finally{button.disabled=false;button.textContent='Salvar distribuição no arquivo central';}
+});
+// Não carregar automaticamente uma sessão antiga: o jogador confirma o personagem vinculado pelo botão acima.
 </script></body></html>
