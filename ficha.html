@@ -35,7 +35,7 @@ const skills=['Atletismo','Furtividade','Pontaria','Luta','Reflexos','Investiga√
 const av=Object.fromEntries(attributes.map(x=>[x,0])),sv=Object.fromEntries(skills.map(x=>[x,0]));
 const at=Object.fromEntries(attributes.map(x=>[x,false])),st=Object.fromEntries(skills.map(x=>[x,false]));
 const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
-let remoteLocked=true;
+let remoteLocked=false;
 document.getElementById('extraA').disabled=true;
 document.getElementById('extraS').disabled=true;
 document.getElementById('reset').disabled=true;
@@ -77,6 +77,7 @@ async function loadRemoteAllocation(){
   ]);
   if(characterError||grantError||allocationError)throw (characterError||grantError||allocationError);
   if(!character||!character.sheet_data)throw Error('Registro do personagem n√£o encontrado.');
+  remoteLocked=true;
   const remoteBackup={...character.sheet_data,
    attributes:allocation?.attributes||character.sheet_data.attributes||{},
    skills:allocation?.skills||character.sheet_data.skills||{},
