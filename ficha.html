@@ -27,7 +27,7 @@
 <section class="panel" id="historia"><div class="kicker">V · Trajetória</div><h2>História e relações</h2><div class="grid">
 <div class="field wide"><label>História / trajetória pessoal</label><textarea name="História / trajetória pessoal"></textarea></div><div class="field"><label>Família e pessoas importantes</label><textarea name="Família e pessoas importantes"></textarea></div><div class="field"><label>Objetivos</label><textarea name="Objetivos"></textarea></div><div class="field"><label>Medos e limites pessoais</label><textarea name="Medos e limites pessoais"></textarea></div><div class="field"><label>Como chegou à F&L?</label><textarea name="Como chegou à F&L"></textarea></div><div class="field"><label>Contato anterior com o desconhecido</label><textarea name="Contato anterior com o desconhecido"></textarea></div><div class="field wide"><label>Relações com outros personagens / NPCs</label><textarea name="Relações com outros personagens / NPCs"></textarea></div></div></section>
 <section class="panel"><div class="kicker">VI · Equipamento</div><h2>Inventário e capacidades</h2><div class="grid"><div class="field"><label>Armas</label><textarea name="Armas"></textarea></div><div class="field"><label>Proteções e vestimentas</label><textarea name="Proteções e vestimentas"></textarea></div><div class="field"><label>Itens e equipamentos</label><textarea name="Itens e equipamentos"></textarea></div><div class="field"><label>Rituais / habilidades</label><textarea name="Rituais / habilidades"></textarea></div><div class="field wide"><label>Anotações, condições e efeitos</label><textarea name="Anotações, condições e efeitos"></textarea></div></div></section>
-<div class="panel no-print"><h3>Sincronização com a distribuição</h3><p>Seu personagem vinculado será carregado automaticamente quando esta ficha abrir. O orçamento autorizado pela Mestre e a distribuição mais recente serão consultados no arquivo central. Use o botão abaixo para atualizar os dados manualmente, se necessário.</p><p class="status" id="remoteSyncStatus" aria-live="polite">Nenhum personagem vinculado foi carregado nesta ficha.</p><div class="actions"><button type="button" class="btn alt" id="remoteSyncButton">Atualizar personagem vinculado</button><button type="button" class="btn" id="saveRemoteAllocation" disabled>Salvar distribuição no arquivo central</button></div></div><div class="panel no-print"><h3>Salvar e recuperar</h3><p>O PDF serve para guardar uma cópia legível. O código de backup guarda os campos, atributos e perícias para importar depois, inclusive em outro dispositivo.</p><div class="actions"><button type="button" class="btn" id="pdf">Imprimir / salvar em PDF</button><button type="button" class="btn alt" id="backup">Gerar código de backup</button><button type="button" class="btn alt" id="copy">Copiar código</button></div><div class="field"><label for="backupcode">Código de backup</label><textarea id="backupcode" placeholder="O código aparecerá aqui. Para recuperar, cole um código neste campo."></textarea></div><div class="field"><label for="pdfUpload">Carregar PDF de uma ficha exportada</label><input id="pdfUpload" type="file" accept="application/pdf,.pdf"><small class="sub">Selecione um PDF gerado por esta ficha. O arquivo contém um código de recuperação que permite restaurar os campos, atributos, perícias e treinamentos.</small></div><p class="status" id="pdfStatus" aria-live="polite"></p><div class="actions"><button type="button" class="btn" id="restore">Carregar ficha pelo código</button></div><p class="status" id="status" aria-live="polite"></p></div><div class="print-only"><b>F&L · CÓDIGO DE RECUPERAÇÃO DO PDF</b><p>Este bloco permite reabrir os dados desta ficha ao carregar o PDF nesta página. Não recorte nem edite este código.</p><code id="printBackup"></code></div>
+<div class="panel no-print"><h3>Concessões da Mestre</h3><p>Depois de carregar seu código de backup, esta ficha consulta automaticamente os pontos autorizados pela Mestre. Não é necessário entrar no site de distribuição.</p><p class="status" id="grantSyncStatus" aria-live="polite">Carregue seu código de backup para consultar as concessões.</p></div><div class="panel no-print"><h3>Salvar e recuperar</h3><p>O PDF serve para guardar uma cópia legível. O código de backup guarda os campos, atributos e perícias para importar depois, inclusive em outro dispositivo.</p><div class="actions"><button type="button" class="btn" id="pdf">Imprimir / salvar em PDF</button><button type="button" class="btn alt" id="backup">Gerar código de backup</button><button type="button" class="btn alt" id="copy">Copiar código</button></div><div class="field"><label for="backupcode">Código de backup</label><textarea id="backupcode" placeholder="O código aparecerá aqui. Para recuperar, cole um código neste campo."></textarea></div><div class="field"><label for="pdfUpload">Carregar PDF de uma ficha exportada</label><input id="pdfUpload" type="file" accept="application/pdf,.pdf"><small class="sub">Selecione um PDF gerado por esta ficha. O arquivo contém um código de recuperação que permite restaurar os campos, atributos, perícias e treinamentos.</small></div><p class="status" id="pdfStatus" aria-live="polite"></p><div class="actions"><button type="button" class="btn" id="restore">Carregar ficha pelo código</button></div><p class="status" id="status" aria-live="polite"></p></div><div class="print-only"><b>F&L · CÓDIGO DE RECUPERAÇÃO DO PDF</b><p>Este bloco permite reabrir os dados desta ficha ao carregar o PDF nesta página. Não recorte nem edite este código.</p><code id="printBackup"></code></div>
 </form></main><footer><div class="orn">✦</div>F&L — FANÁTICOS E LOUCOS<br>Ficha individual do personagem</footer>
 <script>
 const attributes=['Corpo','Agilidade','Intelecto','Presença','Vontade'];
@@ -37,7 +37,8 @@ const at=Object.fromEntries(attributes.map(x=>[x,false])),st=Object.fromEntries(
 const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
 let remoteLocked=false;
 let manualBackupLoaded=false;
-let remoteCharacterId=null;
+let grantLookupBackup=null;
+let grantCharacterId=null;
 document.getElementById('extraA').disabled=true;
 document.getElementById('extraS').disabled=true;
 document.getElementById('reset').disabled=true;
@@ -47,98 +48,68 @@ function build(names,obj,trained,rootId,totalId,meterId,statusId,budget){const r
 function render(){build(attributes,av,at,'attrs','atotal','ameter','astatus',budgetA);build(skills,sv,st,'skills','stotal','smeter','sstatus',budgetS);document.getElementById('extraAInfo').textContent='Pontos extras concedidos pela Mestre: +'+(budgetA()-5)+' · Total autorizado: '+budgetA();document.getElementById('extraSInfo').textContent='Pontos extras concedidos pela Mestre: +'+(budgetS()-15)+' · Total autorizado: '+budgetS()}render();
 document.getElementById('extraA').oninput=render;document.getElementById('extraS').oninput=render;
 document.getElementById('reset').onclick=()=>{Object.keys(av).forEach(k=>av[k]=0);Object.keys(sv).forEach(k=>sv[k]=0);Object.keys(at).forEach(k=>at[k]=false);Object.keys(st).forEach(k=>st[k]=false);render()};
-function collect(){const fields={};for(const el of document.getElementById('sheet').elements){if(el.name)fields[el.name]=el.value}return {version:2,fields,attributes:av,skills:sv,attributeTrained:at,skillTrained:st,extraA:budgetA()-5,extraS:budgetS()-15}}
-function restore(d,fromRemote=false){if(!fromRemote){remoteLocked=false;remoteCharacterId=null;const saveButton=document.getElementById('saveRemoteAllocation');if(saveButton)saveButton.disabled=true;}if(!d||![1,2].includes(d.version)||!d.fields||!d.attributes||!d.skills)throw Error('Código inválido ou incompatível.');for(const el of document.getElementById('sheet').elements)if(el.name&&Object.hasOwn(d.fields,el.name))el.value=d.fields[el.name];document.getElementById('extraA').value=d.version===2?(d.extraA||0):0;document.getElementById('extraS').value=d.version===2?(d.extraS||0):0;attributes.forEach(k=>{av[k]=Math.max(0,Number(d.attributes[k])||0);at[k]=!!(d.attributeTrained&&d.attributeTrained[k])});skills.forEach(k=>{sv[k]=Math.max(0,Number(d.skills[k])||0);st[k]=!!(d.skillTrained&&d.skillTrained[k])});if(sum(av)>budgetA()||sum(sv)>budgetS())throw Error('A distribuição ultrapassa os pontos concedidos.');render();document.getElementById('status').textContent='Ficha recuperada. Confira os dados.'}
+function collect(){const fields={};for(const el of document.getElementById('sheet').elements){if(el.name)fields[el.name]=el.value}return {version:2,fields,attributes:av,skills:sv,attributeTrained:at,skillTrained:st,extraA:budgetA()-5,extraS:budgetS()-15,characterId:grantCharacterId}}
+function restore(d){
+if(!d||![1,2].includes(d.version)||!d.fields||!d.attributes||!d.skills)throw Error('Código inválido ou incompatível.');
+for(const el of document.getElementById('sheet').elements)if(el.name&&Object.hasOwn(d.fields,el.name))el.value=d.fields[el.name];
+document.getElementById('extraA').value=0;document.getElementById('extraS').value=0;
+grantLookupBackup=d;grantCharacterId=(typeof d.characterId==='string'&&d.characterId)?d.characterId:null;
+try{localStorage.setItem('fl_grant_lookup_backup_v1',JSON.stringify(d));}catch(e){}
+attributes.forEach(k=>{av[k]=Math.max(0,Number(d.attributes[k])||0);at[k]=!!(d.attributeTrained&&d.attributeTrained[k])});
+skills.forEach(k=>{sv[k]=Math.max(0,Number(d.skills[k])||0);st[k]=!!(d.skillTrained&&d.skillTrained[k])});
+if(sum(av)>budgetA()||sum(sv)>budgetS())throw Error('A distribuição ultrapassa os pontos-base. As concessões serão consultadas em seguida.');
+render();document.getElementById('status').textContent='Ficha recuperada. Consultando as concessões da Mestre…';lookupMasterGrant();}
 document.getElementById('backup').onclick=()=>{document.getElementById('backupcode').value=JSON.stringify(collect());document.getElementById('status').textContent='Backup gerado. Copie e guarde seu código.'};
 function copy(){const t=document.getElementById('backupcode');if(!t.value)document.getElementById('backup').click();t.select();document.execCommand('copy');document.getElementById('status').textContent='Código copiado. Guarde-o em um local seguro.'}
 document.getElementById('copy').onclick=copy;
 document.getElementById('restore').onclick=()=>{try{restore(JSON.parse(document.getElementById('backupcode').value));manualBackupLoaded=true;document.getElementById('reset').disabled=false;document.getElementById('remoteSyncStatus').textContent='Backup carregado manualmente. A ficha não será substituída pela sessão anterior.'}catch(e){document.getElementById('status').textContent=e.message||'Não foi possível recuperar a ficha.'}};
 document.getElementById('pdf').onclick=()=>{const payload=JSON.stringify(collect());const encoded=btoa(unescape(encodeURIComponent(payload)));document.getElementById('printBackup').textContent='FLPDFBACKUP:'+encoded+':ENDFLPDFBACKUP';window.print()};
-document.getElementById('pdfUpload').onchange=async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;const out=document.getElementById('pdfStatus');try{if(!window.pdfjsLib)throw Error('O leitor de PDF não carregou. Verifique a conexão e tente novamente.');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let text='';for(let i=1;i<=pdf.numPages;i++){const page=await pdf.getPage(i);const content=await page.getTextContent();text+=content.items.map(x=>x.str).join(' ')+' ';}const start=text.indexOf('FLPDFBACKUP:');const end=text.indexOf(':ENDFLPDFBACKUP',start);if(start<0||end<0)throw Error('Este PDF não contém o código de recuperação desta ficha. Para importar, use um PDF exportado pela versão atual da ficha ou cole o código de backup manualmente.');const encoded=text.slice(start+'FLPDFBACKUP:'.length,end).replace(/\s/g,'');const json=decodeURIComponent(escape(atob(encoded)));restore(JSON.parse(json));manualBackupLoaded=true;document.getElementById('extraA').disabled=false;document.getElementById('extraS').disabled=false;document.getElementById('reset').disabled=false;document.getElementById('remoteSyncStatus').textContent='Backup carregado manualmente. A ficha não será substituída pela sessão anterior.';out.textContent='PDF carregado. Os dados da ficha foram recuperados; confira tudo antes de salvar ou exportar novamente.';}catch(err){out.textContent=err.message||'Não foi possível ler este PDF.';}finally{e.target.value='';}};
+document.getElementById('pdfUpload').onchange=async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;const out=document.getElementById('pdfStatus');try{if(!window.pdfjsLib)throw Error('O leitor de PDF não carregou. Verifique a conexão e tente novamente.');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let text='';for(let i=1;i<=pdf.numPages;i++){const page=await pdf.getPage(i);const content=await page.getTextContent();text+=content.items.map(x=>x.str).join(' ')+' ';}const start=text.indexOf('FLPDFBACKUP:');const end=text.indexOf(':ENDFLPDFBACKUP',start);if(start<0||end<0)throw Error('Este PDF não contém o código de recuperação desta ficha. Para importar, use um PDF exportado pela versão atual da ficha ou cole o código de backup manualmente.');const encoded=text.slice(start+'FLPDFBACKUP:'.length,end).replace(/\s/g,'');const json=decodeURIComponent(escape(atob(encoded)));restore(JSON.parse(json));manualBackupLoaded=true;document.getElementById('extraA').disabled=false;document.getElementById('extraS').disabled=false;document.getElementById('reset').disabled=false;document.getElementById('grantSyncStatus').textContent='Backup carregado. Consultando as concessões da Mestre…';out.textContent='PDF carregado. Os dados da ficha foram recuperados; confira tudo antes de salvar ou exportar novamente.';}catch(err){out.textContent=err.message||'Não foi possível ler este PDF.';}finally{e.target.value='';}};
 
 const REMOTE_SUPABASE_URL='https://dgvnturlbarjjovvlqys.supabase.co';
 const REMOTE_SUPABASE_KEY='sb_publishable_J0oZYYTU8h7pjKj424ekyg_i7gLS3aB';
 const remoteClient=window.supabase.createClient(REMOTE_SUPABASE_URL,REMOTE_SUPABASE_KEY);
-async function loadRemoteAllocation(force=false){
- if(manualBackupLoaded&&!force){const s=document.getElementById('remoteSyncStatus');if(s)s.textContent='Backup manual carregado. A sincronização automática foi pausada para preservar este personagem.';return;}
- const status=document.getElementById('remoteSyncStatus');
- const button=document.getElementById('remoteSyncButton');
- if(status)status.textContent='Consultando o arquivo central…';
- if(button)button.disabled=true;
+async function lookupMasterGrant(){
+ const status=document.getElementById('grantSyncStatus');
+ if(!grantLookupBackup&&!grantCharacterId){if(status)status.textContent='Carregue seu código de backup para consultar as concessões.';return;}
+ if(status)status.textContent='Consultando as concessões da Mestre…';
  try{
-  const {data:{session},error:sessionError}=await remoteClient.auth.getSession();
-  if(sessionError)throw sessionError;
-  if(!session){if(status)status.textContent='Nenhuma sessão de distribuição encontrada neste navegador. Entre primeiro no site de distribuição.';return;}
-  const {data:members,error:memberError}=await remoteClient.from('character_members').select('character_id').eq('user_id',session.user.id).limit(1);
-  if(memberError)throw memberError;
-  if(!members||!members.length){if(status)status.textContent='Esta sessão ainda não possui um personagem vinculado.';return;}
-  const characterId=members[0].character_id;
-  const [{data:character,error:characterError},{data:grant,error:grantError},{data:allocation,error:allocationError}]=await Promise.all([
-   remoteClient.from('characters').select('sheet_data,character_name').eq('id',characterId).maybeSingle(),
-   remoteClient.from('point_grants').select('attribute_points,skill_points').eq('character_id',characterId).maybeSingle(),
-   remoteClient.from('allocations').select('attributes,skills,attribute_trained,skill_trained').eq('character_id',characterId).maybeSingle()
-  ]);
-  if(characterError||grantError||allocationError)throw (characterError||grantError||allocationError);
-  if(!character||!character.sheet_data)throw Error('Registro do personagem não encontrado.');
-  if(manualBackupLoaded&&!force){if(status)status.textContent='Backup manual carregado. A sincronização automática foi pausada para preservar este personagem.';return;}
-  remoteLocked=false;
-  remoteCharacterId=characterId;
-  const remoteBackup={...character.sheet_data,
-   attributes:allocation?.attributes||character.sheet_data.attributes||{},
-   skills:allocation?.skills||character.sheet_data.skills||{},
-   attributeTrained:allocation?.attribute_trained||character.sheet_data.attributeTrained||{},
-   skillTrained:allocation?.skill_trained||character.sheet_data.skillTrained||{},
-   extraA:Math.max(0,Number(grant?.attribute_points??5)-5),
-   extraS:Math.max(0,Number(grant?.skill_points??15)-15)
-  };
-  restore(remoteBackup,true);
-  document.getElementById('extraA').disabled=true;
-  document.getElementById('extraS').disabled=true;
+  let result;
+  if(grantCharacterId){
+   result=await remoteClient.rpc('get_character_point_grant_by_id',{p_character_id:grantCharacterId});
+  }else{
+   result=await remoteClient.rpc('get_character_point_grant_by_backup',{p_backup:grantLookupBackup});
+  }
+  if(result.error)throw result.error;
+  const rows=result.data||[];
+  if(rows.length===0){
+   document.getElementById('extraA').value=0;document.getElementById('extraS').value=0;render();
+   if(status)status.textContent='Esta ficha ainda não foi importada pelo Mestre no painel de distribuição. Os limites permanecem em 5 atributos e 15 perícias.';
+   return;
+  }
+  if(rows.length!==1)throw Error('Este backup corresponde a mais de um registro. Peça à Mestre para verificar os personagens duplicados.');
+  const grant=rows[0];
+  grantCharacterId=grant.character_id;
+  document.getElementById('extraA').value=Math.max(0,Number(grant.attribute_points||5)-5);
+  document.getElementById('extraS').value=Math.max(0,Number(grant.skill_points||15)-15);
   render();
-  document.getElementById('saveRemoteAllocation').disabled=false;
-  if(status)status.textContent='Personagem vinculado carregado: '+(character.character_name||'personagem')+'. Você pode distribuir os pontos nesta ficha e salvar no arquivo central.';
- }catch(err){if(status)status.textContent='Não foi possível sincronizar: '+(err.message||'erro desconhecido');}
- finally{if(button)button.disabled=false;}
-}
-async function refreshRemoteGrant(){
- if(!remoteCharacterId||manualBackupLoaded)return;
- try{
-  const {data:grant,error}=await remoteClient.from('point_grants').select('attribute_points,skill_points').eq('character_id',remoteCharacterId).maybeSingle();
-  if(error)throw error;
-  if(!grant)return;
-  const nextA=Math.max(0,Number(grant.attribute_points??5)-5);
-  const nextS=Math.max(0,Number(grant.skill_points??15)-15);
-  const changed=Number(document.getElementById('extraA').value)!==nextA||Number(document.getElementById('extraS').value)!==nextS;
-  if(!changed)return;
-  document.getElementById('extraA').value=nextA;
-  document.getElementById('extraS').value=nextS;
-  render();
+  try{localStorage.setItem('fl_grant_lookup_backup_v1',JSON.stringify({...grantLookupBackup,characterId:grantCharacterId}));}catch(e){}
   const overA=sum(av)>budgetA(),overS=sum(sv)>budgetS();
-  const status=document.getElementById('remoteSyncStatus');
-  status.textContent=(overA||overS)
-   ?'A Mestre alterou o limite de pontos. Sua distribuição atual ultrapassa o novo orçamento; reduza os pontos antes de salvar.'
-   :'Concessões atualizadas automaticamente conforme a última alteração da Mestre.';
+  if(status)status.textContent=(overA||overS)
+   ?'As concessões foram atualizadas, mas sua distribuição atual ultrapassa o novo limite. Ajuste os pontos antes de continuar.'
+   :'Concessões atualizadas: '+budgetA()+' pontos de atributos e '+budgetS()+' pontos de perícias.';
  }catch(err){
-  const status=document.getElementById('remoteSyncStatus');
-  if(status)status.textContent='Não foi possível verificar as concessões agora. A ficha mantém os últimos valores carregados.';
+  if(status)status.textContent='Não foi possível consultar as concessões: '+(err.message||'erro desconhecido')+'. Confira se a configuração do Supabase já foi aplicada.';
  }
 }
-document.getElementById('remoteSyncButton').addEventListener('click',()=>loadRemoteAllocation(true));
-document.getElementById('saveRemoteAllocation').addEventListener('click',async()=>{
- const button=document.getElementById('saveRemoteAllocation');
- const status=document.getElementById('remoteSyncStatus');
- if(!remoteCharacterId){status.textContent='Carregue primeiro o personagem vinculado.';return;}
- if(sum(av)>budgetA()||sum(sv)>budgetS()){status.textContent='A distribuição ultrapassa o orçamento autorizado pela Mestre.';return;}
- button.disabled=true;button.textContent='Salvando…';
- try{
-  const {error}=await remoteClient.from('allocations').update({attributes:av,skills:sv,attribute_trained:at,skill_trained:st,updated_at:new Date().toISOString()}).eq('character_id',remoteCharacterId);
-  if(error)throw error;
-  status.textContent='Distribuição salva no arquivo central. O site de distribuição receberá estes mesmos valores.';
- }catch(err){status.textContent='Não foi possível salvar a distribuição: '+(err.message||'erro desconhecido');}
- finally{button.disabled=false;button.textContent='Salvar distribuição no arquivo central';}
-});
-// Cada jogador usa seu próprio dispositivo: carregar a sessão persistente automaticamente ao abrir a ficha.
-loadRemoteAllocation(false);
-setInterval(()=>{if(!document.hidden)refreshRemoteGrant()},10000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshRemoteGrant()});
+try{
+ const savedGrantBackup=localStorage.getItem('fl_grant_lookup_backup_v1');
+ if(savedGrantBackup){
+  grantLookupBackup=JSON.parse(savedGrantBackup);
+  grantCharacterId=(typeof grantLookupBackup.characterId==='string'&&grantLookupBackup.characterId)?grantLookupBackup.characterId:null;
+  lookupMasterGrant();
+ }
+}catch(e){}
+setInterval(()=>{if(!document.hidden)lookupMasterGrant()},15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)lookupMasterGrant()});
 </script></body></html>
